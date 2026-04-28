@@ -108,7 +108,7 @@ export function useOrganizationList(_props?: any) {
       ] : [] 
     },
     isLoaded: true,
-    setActive: () => {}
+    setActive: (_props?: any) => {}
   };
 }
 
