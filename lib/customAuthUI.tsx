@@ -4,15 +4,15 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import CustomUserButton from "@/components/CustomUserButton";
 
-export function OrganizationSwitcher() {
+export function OrganizationSwitcher(_props?: any) {
   return <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12 }}>Groups (Custom)</div>;
 }
 
-export function OrganizationProfile() {
+export function OrganizationProfile(_props?: any) {
   return <div style={{ color: "white" }}>Organization Profile (Custom Implementation Needed)</div>;
 }
 
-export function CreateOrganization() {
+export function CreateOrganization(_props?: any) {
   const { user } = useAuth();
   const [name, setName] = React.useState("");
 
@@ -49,7 +49,7 @@ export function CreateOrganization() {
   );
 }
 
-export function OrganizationList() {
+export function OrganizationList(_props?: any) {
   const { user } = useAuth();
   const router = useRouter();
 
