@@ -2,8 +2,8 @@ import { pgTable, text, timestamp, doublePrecision, uuid } from 'drizzle-orm/pg-
 
 export const users = pgTable('users', {
     id: uuid('id').primaryKey().defaultRandom(), // Auto-generating UUID
-    clerkId: text('clerk_id').unique().notNull(), // Matching with Clerk system
-    email: text('email').notNull(),
+    email: text('email').unique().notNull(),
+    password: text('password').notNull(),
     firstName: text('first_name'),
     lastName: text('last_name'),
     imageUrl: text('image_url'),
@@ -12,7 +12,6 @@ export const users = pgTable('users', {
 
 export const organizations = pgTable('organizations', {
     id: uuid('id').primaryKey().defaultRandom(), // Auto-generating UUID
-    clerkOrgId: text('clerk_org_id').unique().notNull(), // Matching with Clerk system
     name: text('name').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });

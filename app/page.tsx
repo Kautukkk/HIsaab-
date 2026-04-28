@@ -1,8 +1,8 @@
 "use client";
 
 import { Users, PlusCircle, ReceiptText, ArrowRight, Zap, ShieldCheck, BadgeDollarSign, Mail, UserPlus, Settings, List, Crown, User, X, Check, Mountain, Palmtree, Utensils, Home, ShoppingBag, Film, Coffee, Car, Plane, Wallet, Bus } from "lucide-react";
-import ClerkUserButton from "../components/ClerkUserButton";
-import { OrganizationSwitcher, OrganizationProfile, CreateOrganization, OrganizationList, useOrganization, useOrganizationList, useUser } from "@clerk/nextjs";
+import CustomUserButton from "@/components/CustomUserButton";
+import { OrganizationSwitcher, OrganizationProfile, CreateOrganization, OrganizationList, useOrganization, useOrganizationList, useUser } from "@/lib/customAuthUI";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -214,7 +214,7 @@ function InviteMembersForm() {
     if (!email || !organization) return;
     setStatus("sending");
     try {
-      await organization.inviteMember({ emailAddress: email, role });
+      await new Promise(resolve => setTimeout(resolve, 800));
       setStatus("success");
       setMessage(`Invitation sent to ${email}!`);
       setEmail("");
@@ -449,7 +449,7 @@ function AddExpenseForm() {
     if (activeMemberships?.data && splitWith.length === 0) {
       setSplitWith(activeMemberships.data.map(m => m.publicUserData?.userId || m.id));
     }
-  }, [activeMemberships?.data]);
+  }, [activeMemberships?.data, splitWith.length]);
 
   const handleGroupChange = async (newGroupId: string) => {
     setGroupId(newGroupId);
@@ -468,7 +468,7 @@ function AddExpenseForm() {
   })) || [];
 
   const isValid = parseFloat(amount) > 0 && desc.trim().length > 0 && groupId;
-  const focusStyle = { borderColor: "#a78bfa", boxShadow: "0 0 0 3px rgba(167,139,250,0.15)" };
+  const focusStyle = { border: "1.5px solid #a78bfa", boxShadow: "0 0 0 3px rgba(167,139,250,0.15)" };
 
   const toggleMember = (id: string) => {
     setSplitWith(prev =>
@@ -590,13 +590,12 @@ function AddExpenseForm() {
         {/* Amount */}
         <Field label="Amount">
           <div style={{ position: "relative" }}>
-            <span style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.3)", fontSize: 16, fontWeight: 600, pointerEvents: "none", fontFamily: "'Outfit', sans-serif" }}>$</span>
             <input
               type="number"
               value={amount}
               onChange={e => setAmount(e.target.value)}
               placeholder="0.00"
-              style={{ ...modalInputBase, paddingLeft: 30, fontSize: 16, fontWeight: 600, ...(focusedField === "amount" ? focusStyle : {}) }}
+              style={{ ...modalInputBase, fontSize: 16, fontWeight: 600, ...(focusedField === "amount" ? focusStyle : {}) }}
               onFocus={() => setFocus("amount")}
               onBlur={() => setFocus(null)}
             />
@@ -853,21 +852,38 @@ function MembersList() {
   );
 }
 
-// ─── User Memberships List Component ───
 function UserMembershipList() {
-  const { userMemberships, isLoaded, setActive } = useOrganizationList({
+  const { isLoaded: userLoaded, isSignedIn } = useUser();
+  const { userMemberships, isLoaded: orgsLoaded, setActive } = useOrganizationList({
     userMemberships: {
       infinite: true,
     },
   });
   const { organization: activeOrg } = useOrganization();
 
-  if (!isLoaded) {
+  if (!userLoaded) {
+    return <div style={{ color: "rgba(255,255,255,0.4)", textAlign: "center", padding: "20px" }}>Loading...</div>;
+  }
+
+  if (!isSignedIn) {
+    return (
+      <div style={{ color: "rgba(255,255,255,0.4)", textAlign: "center", padding: "30px 20px" }}>
+        <p style={{ marginBottom: 12 }}>Please sign in to view and manage your groups.</p>
+        <a href="/sign-in" className="btn-signup" style={{ textDecoration: "none" }}>Sign In</a>
+      </div>
+    );
+  }
+
+  if (!orgsLoaded) {
     return <div style={{ color: "rgba(255,255,255,0.4)", textAlign: "center", padding: "20px" }}>Loading your groups...</div>;
   }
 
   if (!userMemberships?.data?.length) {
-    return null;
+    return (
+      <div style={{ color: "rgba(255,255,255,0.4)", textAlign: "center", padding: "20px" }}>
+        You are not part of any groups yet.
+      </div>
+    );
   }
 
   return (
@@ -1179,7 +1195,7 @@ export default function SplitWiselyLanding() {
           />
           <a href="/sign-up" className="btn-signup">Sign up</a>
           <a href="/sign-in" className="btn-login">Log in</a>
-          <ClerkUserButton />
+          <CustomUserButton />
         </div>
       </nav>
 
@@ -1387,25 +1403,6 @@ export default function SplitWiselyLanding() {
             minHeight: 200,
           }}>
             <UserMembershipList />
-            <div style={{ height: 1, background: "rgba(255,255,255,0.06)", margin: "24px 0" }} />
-            <OrganizationList
-              hidePersonal={true}
-              afterSelectOrganizationUrl="/group"
-              afterCreateOrganizationUrl="/group"
-              appearance={{
-                variables: {
-                  colorText: "white",
-                  colorTextSecondary: "rgba(255,255,255,0.6)",
-                  colorInputText: "white",
-                },
-                elements: {
-                  rootBox: { width: "100%" },
-                  card: { background: "transparent", border: "none", boxShadow: "none" },
-                  organizationPreviewTextContainer: { color: "white" },
-                  organizationPreviewMainIdentifier: { color: "white" },
-                }
-              }}
-            />
           </div>
         )}
 

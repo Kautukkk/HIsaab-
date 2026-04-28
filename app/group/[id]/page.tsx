@@ -1,8 +1,8 @@
 "use client";
 
-import { useOrganization, useUser, OrganizationSwitcher } from "@clerk/nextjs";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import {
     Users,
     ReceiptText,
@@ -15,7 +15,7 @@ import {
     X,
     Check
 } from "lucide-react";
-import ClerkUserButton from "../../../components/ClerkUserButton";
+import CustomUserButton from "../../../components/CustomUserButton";
 
 const GROUPS = [
     { id: "g1", name: "Coby's Concert" },
@@ -84,7 +84,7 @@ function AddExpenseForm({ onSuccess }: { onSuccess: () => void }) {
     const members = MEMBERS[groupId as keyof typeof MEMBERS] || [];
     const isValid = parseFloat(amount) > 0 && desc.trim().length > 0;
 
-    const focusStyle = { borderColor: "#a78bfa", boxShadow: "0 0 0 3px rgba(167,139,250,0.15)" };
+    const focusStyle = { border: "1.5px solid #a78bfa", boxShadow: "0 0 0 3px rgba(167,139,250,0.15)" };
 
     const toggleMember = (id: string) => {
         setSplitWith(prev =>
@@ -116,13 +116,12 @@ function AddExpenseForm({ onSuccess }: { onSuccess: () => void }) {
 
             <Field label="Amount">
                 <div style={{ position: "relative" }}>
-                    <span style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.3)", fontSize: 16, fontWeight: 600, pointerEvents: "none" }}>$</span>
                     <input
                         type="number"
                         value={amount}
                         onChange={e => setAmount(e.target.value)}
                         placeholder="0.00"
-                        style={{ ...modalInputBase, paddingLeft: 30, fontSize: 16, fontWeight: 600, ...(focusedField === "amount" ? focusStyle : {}) }}
+                        style={{ ...modalInputBase, fontSize: 16, fontWeight: 600, ...(focusedField === "amount" ? focusStyle : {}) }}
                         onFocus={() => setFocus("amount")}
                         onBlur={() => setFocus(null)}
                     />
@@ -201,7 +200,7 @@ function AddExpenseForm({ onSuccess }: { onSuccess: () => void }) {
 export default function GroupDashboard() {
     const { id } = useParams();
     const router = useRouter();
-    const { organization, isLoaded } = useOrganization();
+    const { user, isLoading } = useAuth();
     const [expenses, setExpenses] = useState<{ id: string, desc: string, amount: number, date: string, payer: string }[]>([]);
 
     useEffect(() => {
@@ -211,7 +210,7 @@ export default function GroupDashboard() {
         ]);
     }, []);
 
-    if (!isLoaded) return null;
+    if (isLoading) return null;
 
     const handleBack = () => router.push("/");
 
@@ -239,13 +238,12 @@ export default function GroupDashboard() {
                         <ArrowLeft size={20} />
                     </button>
                     <div>
-                        <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>{organization?.name || "Group Dashboard"}</h1>
+                        <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>Group Dashboard</h1>
                         <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", margin: 0 }}>ID: {id}</p>
                     </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 15 }}>
-                    <OrganizationSwitcher />
-                    <ClerkUserButton />
+                    <CustomUserButton />
                 </div>
             </nav>
 
