@@ -215,6 +215,9 @@ function InviteMembersForm() {
     setStatus("sending");
     try {
       await new Promise(resolve => setTimeout(resolve, 800));
+      const subject = encodeURIComponent(`Invitation to join ${organization.name} on Hisaab`);
+      const body = encodeURIComponent(`Hi there,\n\nYou have been invited to join the group "${organization.name}" on Hisaab.\n\nClick the link below to accept the invitation and start tracking expenses together:\nhttp://localhost:3000/group\n\nCheers,\nThe Hisaab Team`);
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`, '_blank');
       setStatus("success");
       setMessage(`Invitation sent to ${email}!`);
       setEmail("");

@@ -92,7 +92,28 @@ export function OrganizationList(_props?: any) {
 export function useOrganization(_props?: any) {
   return {
     organization: { id: "default", name: "Default Group", membersCount: 1 },
-    memberships: { data: [] as any[] },
+    memberships: { 
+      data: [
+        {
+          id: "mem1",
+          role: "org:admin",
+          createdAt: new Date().toISOString(),
+          publicUserData: { userId: "user_1", identifier: "admin@hisaab.com", firstName: "Kautuk", lastName: "Nagore", imageUrl: "" }
+        },
+        {
+          id: "mem2",
+          role: "org:member",
+          createdAt: new Date(Date.now() - 86400000).toISOString(),
+          publicUserData: { userId: "user_2", identifier: "coby@example.com", firstName: "Coby", lastName: "Cotton", imageUrl: "" }
+        },
+        {
+          id: "mem3",
+          role: "org:member",
+          createdAt: new Date(Date.now() - 172800000).toISOString(),
+          publicUserData: { userId: "user_3", identifier: "alex@example.com", firstName: "Alex", lastName: "Chen", imageUrl: "" }
+        }
+      ] as any[] 
+    },
     isLoaded: true
   };
 }
