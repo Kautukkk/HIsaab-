@@ -91,7 +91,7 @@ export function OrganizationList(_props?: any) {
 
 export function useOrganization(_props?: any) {
   return {
-    organization: { id: "default", name: "Default Group", membersCount: 1 },
+    organization: { id: "default", name: "Default Group", membersCount: 3 },
     memberships: { 
       data: [
         {
